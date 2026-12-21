@@ -13,7 +13,7 @@ mỗi giai đoạn có thể chạy và kiểm tra độc lập. Không sửa ho
 - [x] Đặt placeholder có nhãn rõ ràng vào `lib/portfolio.ts`, không tạo
       email, URL hay dự án giả mạo. Xem [đặc tả](./visual-spec.md).
 - [x] Chốt bảng màu tối cố định lấy cảm hứng từ Caelestia, nền CSS,
-      font, fallback icon, clock, quy tắc tiling và màn hình hẹp trong
+      font chữ, icon SVG, clock, quy tắc tiling và màn hình hẹp trong
       [đặc tả](./visual-spec.md); không nhận là palette chính thức.
 - [x] Đã đọc hướng dẫn Next.js 16 về server/client component và rà soát
       thay đổi chưa commit. Trước mỗi phần tiếp theo, đọc thêm hướng dẫn
@@ -28,15 +28,15 @@ mỗi giai đoạn có thể chạy và kiểm tra độc lập. Không sửa ho
 
 ## 1. Nền desktop và thiết kế giao diện
 
-- [ ] Thay `return ()` rỗng ở `app/page.tsx` bằng điểm vào desktop sau
+- [x] Thay `return ()` rỗng ở `app/page.tsx` bằng điểm vào desktop sau
       khi đối chiếu thay đổi hiện tại; xác nhận lại lint và build.
-- [ ] Thiết lập metadata, ngôn ngữ tài liệu, kích thước trang, nền desktop
+- [x] Thiết lập metadata, ngôn ngữ tài liệu, kích thước trang, nền desktop
       và hệ màu trong `app/layout.tsx` cùng `app/globals.css`.
-- [ ] Dựng `Desktop` với top bar, vùng workspace và trạng thái trống.
-- [ ] Tạo nút launcher, năm nút workspace, vùng tiêu đề cửa sổ focus.
-- [ ] Tạo `Clock` hiển thị `HH:mm` theo giờ Việt Nam, cập nhật mỗi phút;
+- [x] Dựng `Desktop` với top bar, vùng workspace và trạng thái trống.
+- [x] Tạo nút launcher, năm nút workspace, vùng tiêu đề cửa sổ focus.
+- [x] Tạo `Clock` hiển thị `HH:mm` theo giờ Việt Nam, cập nhật mỗi phút;
       dùng `--:--` trước khi mount để không lệch giờ lúc hydrate.
-- [ ] Hoàn thiện trạng thái hover, focus, tương phản và phương án màn hình
+- [x] Hoàn thiện trạng thái hover, focus, tương phản và phương án màn hình
       nhỏ: có thể cuộn hoặc thu gọn thay vì làm mất điều khiển quan trọng.
 
 **Hoàn thành khi:** trang hiển thị đúng năm workspace và top bar; đồng hồ
@@ -108,14 +108,14 @@ Màn hình trống là thông báo tạm, không phải cửa sổ hoặc tile g
 "use client";
 
 import { useState } from "react";
-import TopBar from "./TopBar";
+import Topbar from "./Topbar";
 
 export default function Desktop() {
   const [activeWorkspace, setActiveWorkspace] = useState(1);
 
   return (
     <main className="desktop">
-      <TopBar
+      <Topbar
         activeWorkspace={activeWorkspace}
         onSwitchWorkspace={setActiveWorkspace}
         activeWindowTitle="Desktop"
@@ -198,17 +198,60 @@ export default function Clock() {
     return () => clearTimeout(timeoutId);
   }, []);
 
-  return <time className="clock" aria-label={`Giờ Việt Nam: ${time}`}>{time}</time>;
+  return (
+    <time className="clock" aria-label={`Giờ Việt Nam: ${time}`}>
+      {time}
+    </time>
+  );
 }
 ```
 
-**Bước 6 — `components/desktop/TopBar.tsx`:** launcher chưa có chức
-năng ở giai đoạn 1 nên nút bị vô hiệu hóa có chủ ý; không mở một menu
-rỗng. Bước 4 của kế hoạch sẽ thay bằng launcher hoạt động. Khi có cửa
-sổ, `activeWindowTitle` lấy từ cửa sổ đang focus.
+**Bước 6 — icon, `LaucherButton.tsx` và `Topbar.tsx`:** dùng SVG riêng
+`components/desktop/launcher-icon.svg`, import vào nút launcher bằng
+`next/image`; không cần Nerd Font hoặc `@font-face`. Nút bị vô hiệu
+hóa ở giai đoạn 1; giai đoạn 4 mới mở launcher. Chữ "Menu" vẫn hiện
+cạnh icon. Mẫu dưới đây theo tên file hiện có trong repo; có thể đổi
+`LaucherButton` thành `LauncherButton` sau nếu đổi cả import liên quan.
 
 ```tsx
+// components/desktop/LaucherButton.tsx
+import Image from "next/image";
+import launcherIcon from "./launcher-icon.svg";
+
+export default function LaucherButton() {
+  return (
+    <button
+      type="button"
+      className="topbar__launcher"
+      aria-label="Mở launcher"
+      title="Launcher sẽ có ở giai đoạn 4"
+      disabled
+    >
+      <Image
+        src={launcherIcon}
+        alt=""
+        aria-hidden="true"
+        className="topbar__icon"
+        width={18}
+        height={18}
+        unoptimized
+      />
+      <span>Menu</span>
+    </button>
+  );
+}
+```
+
+File `launcher-icon.svg` đã có trong repo. Cấu hình `type: "asset"`
+cho `*.svg` trong `next.config.ts` và khai báo module ở `types/svg.d.ts`
+cũng đã có; giữ chúng để import SVG thành URL, không thêm SVGR.
+Nếu tách SVG ra khỏi file JSX khác, chỉ cần cập nhật đường dẫn import.
+Khi có cửa sổ, `activeWindowTitle` lấy từ cửa sổ đang focus.
+
+```tsx
+// components/desktop/Topbar.tsx
 import Clock from "./Clock";
+import LaucherButton from "./LaucherButton";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
 
 type Props = {
@@ -217,23 +260,14 @@ type Props = {
   activeWindowTitle: string;
 };
 
-export default function TopBar({
+export default function Topbar({
   activeWorkspace,
   onSwitchWorkspace,
   activeWindowTitle,
 }: Props) {
   return (
     <header className="topbar">
-      <button
-        className="topbar__launcher"
-        type="button"
-        aria-label="Mở launcher"
-        title="Launcher sẽ có ở giai đoạn 4"
-        disabled
-      >
-        <span aria-hidden="true" className="topbar__icon"></span>
-        <span>Menu</span>
-      </button>
+      <LaucherButton />
       <WorkspaceSwitcher
         activeWorkspace={activeWorkspace}
         onSwitchWorkspace={onSwitchWorkspace}
@@ -279,21 +313,35 @@ khung, bổ sung kiểu window/terminal/launcher ở các giai đoạn sau.
   --font-mono: var(--font-geist-mono);
 }
 
-* { box-sizing: border-box; }
-html, body { min-height: 100%; }
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  min-height: 100%;
+}
 body {
   margin: 0;
   color: var(--text);
   background: var(--desktop-bg);
   font-family: var(--font-geist-sans), sans-serif;
 }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.65; }
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
 button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
-.desktop { min-height: 100dvh; display: flex; flex-direction: column; }
+.desktop {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 .topbar {
   display: flex;
   align-items: center;
@@ -312,8 +360,15 @@ button:focus-visible {
   color: var(--text);
   background: var(--surface-raised);
 }
-.topbar__icon { font-family: "CaskaydiaCove NF", monospace; }
-.workspace-switcher { display: flex; gap: 0.35rem; }
+.topbar__icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.workspace-switcher {
+  display: flex;
+  gap: 0.35rem;
+}
 .workspace-switcher__button {
   min-width: 2rem;
   min-height: 2rem;
@@ -322,7 +377,9 @@ button:focus-visible {
   color: var(--text);
   background: var(--surface-raised);
 }
-.workspace-switcher__button:hover { border-color: var(--accent-hover); }
+.workspace-switcher__button:hover {
+  border-color: var(--accent-hover);
+}
 .workspace-switcher__button[aria-current="true"] {
   color: var(--accent-ink);
   background: var(--accent);
@@ -335,7 +392,11 @@ button:focus-visible {
   white-space: nowrap;
   color: var(--text-muted);
 }
-.clock { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.clock {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .workspace {
   flex: 1;
   min-width: 0;
@@ -346,35 +407,36 @@ button:focus-visible {
     radial-gradient(circle at 75% 20%, #203141 0, transparent 45%),
     var(--desktop-bg);
 }
-.workspace__empty { padding: 1rem; color: var(--text-muted); }
+.workspace__empty {
+  padding: 1rem;
+  color: var(--text-muted);
+}
 
 @media (max-width: 640px) {
-  .topbar { flex-wrap: wrap; }
-  .workspace-switcher { order: 4; width: 100%; overflow-x: auto; }
-  .topbar__title { flex: 1; }
-  .clock { margin-left: 0; }
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .workspace-switcher {
+    order: 4;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .topbar__title {
+    flex: 1;
+  }
+  .clock {
+    margin-left: 0;
+  }
 }
 ```
 
-**Bước 8 — icon và kiểm thử:** tải CaskaydiaCove Nerd Font từ nguồn
-trong [đặc tả](./visual-spec.md), kiểm tra tên file thực tế rồi đặt dưới
-`public/fonts/` cùng thông báo bản quyền và giấy phép. Thêm `@font-face`
-trỏ đến file thật, ví dụ dưới đây chỉ dùng nếu đúng tên đã tải:
-
-```css
-@font-face {
-  font-family: "CaskaydiaCove NF";
-  src: url("/fonts/CaskaydiaCoveNerdFont-Regular.ttf") format("truetype");
-  font-display: swap;
-}
-```
-
-Không để đường dẫn font không tồn tại; chữ "Menu" vẫn nhận diện được
-nút khi glyph chưa tải. Sau đó chạy `pnpm lint`, `pnpm build`, mở trang
-với `pnpm dev`; kiểm tra 5 nút bằng chuột/Tab/Enter, giờ Việt Nam trên
-máy ở múi giờ khác, viewport nhỏ và việc launcher còn bị disabled.
-Nếu build tải Geist thất bại do mạng, ghi nhận riêng thay vì quy lỗi
-cho phần workspace.
+**Bước 8 — kiểm thử:** chạy `pnpm lint`, `pnpm build`, mở trang với
+`pnpm dev`; kiểm tra SVG hiển thị không thành ô vuông hoặc có dấu
+ngoặc kép, năm nút workspace bằng chuột/Tab/Enter, giờ Việt Nam trên
+máy ở múi giờ khác, viewport nhỏ và launcher vẫn bị disabled. Chạy
+`node --test tests/launcher-button.test.mjs` để kiểm tra nút dùng SVG.
+Nếu build lỗi ở một component khác, ghi nhận riêng; không quy lỗi đó
+cho import icon khi Turbopack đã biên dịch SVG thành công.
 
 ## 2. Trạng thái workspace và cửa sổ
 
@@ -459,6 +521,6 @@ terminal bằng `open terminal`; không có đường thực thi lệnh hệ th�
   1–3 cửa sổ và cuộn vùng làm việc thay vì cửa sổ quá nhỏ.
 - Chỉ thêm thư viện state management hoặc terminal emulator khi reducer
   và terminal mô phỏng không còn đáp ứng được nhu cầu đã xác nhận.
-- Chưa có nội dung cá nhân thật và giấy phép font icon đã tải về; không
-  chặn việc xây desktop. Thay placeholder và hoàn thành việc kiểm tra
-  giấy phép trước khi công bố portfolio.
+- Chưa có nội dung cá nhân thật; điều này không chặn việc xây desktop.
+  Thay placeholder và rà soát giấy phép các tài nguyên mới (nếu có)
+  trước khi công bố portfolio. SVG launcher hiện là asset trong repo.
