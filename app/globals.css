@@ -72,7 +72,9 @@ button:focus-visible {
   background: var(--surface-raised);
 }
 .topbar__icon {
-  font-family: "CaskaydiaCove NF", monospace;
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 .workspace-switcher {
   display: flex;

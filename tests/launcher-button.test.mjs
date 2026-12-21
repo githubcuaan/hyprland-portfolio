@@ -16,7 +16,7 @@ test("launcher icon renders without a private-use font glyph", () => {
   assert.match(icon, /<svg\b/);
   assert.match(icon, /<path\b/);
 
-  const source = fs.readFileSync("components/desktop/LaucherButton.tsx", "utf8");
+  const source = fs.readFileSync("components/desktop/LauncherButton.tsx", "utf8");
   const compiled = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
