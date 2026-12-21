@@ -1,13 +1,13 @@
 import Image from "next/image";
 import launcherIcon from "./launcher-icon.svg";
 
-export default function LaucherButton() {
+export default function LauncherButton() {
   return (
     <button
       type="button"
       className="topbar__launcher"
       aria-label="Mở launcher"
-      title="Laucher not availavle"
+      title="Launcher sẽ có ở giai đoạn 4"
       disabled
     >
       <Image

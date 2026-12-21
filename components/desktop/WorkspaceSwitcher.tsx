@@ -1,11 +1,11 @@
 type Props = {
   activeWorkspace: number;
-  onSwitchWorkspaces: (workspace: number) => void;
+  onSwitchWorkspace: (workspace: number) => void;
 };
 
 export default function WorkspaceSwitcher({
   activeWorkspace,
-  onSwitchWorkspaces,
+  onSwitchWorkspace,
 }: Props) {
   return (
     <nav className="workspace-switcher" aria-label="Workspaces">
@@ -14,9 +14,9 @@ export default function WorkspaceSwitcher({
           key={id}
           type="button"
           className="workspace-switcher__button"
-          aria-label={`workspace ${id}`}
+          aria-label={`Workspace ${id}`}
           aria-current={id === activeWorkspace ? "true" : undefined}
-          onClick={() => onSwitchWorkspaces(id)}
+          onClick={() => onSwitchWorkspace(id)}
         >
           {id}
         </button>

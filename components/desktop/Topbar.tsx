@@ -1,10 +1,10 @@
 import Clock from "@/components/desktop/Clock";
-import LaucherButton from "@/components/desktop/LaucherButton";
+import LauncherButton from "@/components/desktop/LauncherButton";
 import WorkspaceSwitcher from "@/components/desktop/WorkspaceSwitcher";
 
 type Props = {
   activeWorkspace: number;
-  onSwitchWorkspace: (workspaces: number) => void;
+  onSwitchWorkspace: (workspace: number) => void;
   activeWindowTitle: string;
 };
 
@@ -14,11 +14,11 @@ export default function Topbar({
   activeWindowTitle,
 }: Props) {
   return (
-    <header>
-      <LaucherButton />
+    <header className="topbar">
+      <LauncherButton />
       <WorkspaceSwitcher
         activeWorkspace={activeWorkspace}
-        onSwitchWorkspaces={onSwitchWorkspace}
+        onSwitchWorkspace={onSwitchWorkspace}
       />
       <span className="topbar__title" title={activeWindowTitle}>
         {activeWindowTitle}
