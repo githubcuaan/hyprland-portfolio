@@ -8,7 +8,11 @@ export default function Desktop() {
 
   return (
     <main className="desktop">
-      <Topbar />
+      <Topbar
+        activeWorkspace={activeWorkspaces}
+        onSwitchWorkspace={setActiveWorkspaces}
+        activeWindowTitle="Desktop"
+      />
       <section className="workspace__empty">
         <p>workspaces {activeWorkspaces}</p>
       </section>
