@@ -63,11 +63,9 @@ riêng của dự án**, không trích xuất hay bảo đảm trùng một them
 ## Các quyết định giao diện còn lại
 
 - Font chữ giao diện: Geist hiện có trong dự án; terminal: Geist Mono.
-  Riêng glyph `` dùng CaskaydiaCove Nerd Font từ [Nerd Fonts][nerd-font].
-  Font này mang giấy phép [SIL OFL 1.1][nerd-license]; khi đưa font vào
-  dự án ở giai đoạn 1, lưu kèm thông báo bản quyền và giấy phép. Nút
-  launcher luôn có chữ "Menu" cạnh icon để còn nhận diện được khi font
-  chưa tải; accessible name là "Mở launcher".
+  Icon launcher dùng `components/desktop/launcher-icon.svg`, không
+  dùng glyph Nerd Font hay `@font-face` riêng. Nút luôn có chữ "Menu"
+  cạnh icon; accessible name là "Mở launcher".
 - Clock hiển thị `HH:mm`, định dạng 24 giờ bằng `Asia/Ho_Chi_Minh`,
   cập nhật mỗi phút. Trước khi client mount, dùng placeholder `--:--`
   để tránh lệch giờ giữa server và client.
@@ -83,5 +81,3 @@ riêng của dự án**, không trích xuất hay bảo đảm trùng một them
   mọi chức năng cần có cách dùng bằng chuột hoặc Tab.
 
 [caelestia]: https://github.com/caelestia-dots/shell
-[nerd-font]: https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/CascadiaCode
-[nerd-license]: https://github.com/ryanoasis/nerd-fonts/blob/master/patched-fonts/CascadiaCode/LICENSE
